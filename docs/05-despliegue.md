@@ -43,22 +43,27 @@ Guárdalo: será `JWT_SECRET` en Render. No lo subas al repositorio.
    - Nombre: `taller220`
    - PostgreSQL: 16
    - Región: la más cercana a Render (por ejemplo `AWS us-west-2`).
-2. En **Dashboard → Connect**, elige la base `neondb` (o crea `taller220`) y copia la cadena **Pooled connection**.
+2. En la consola del proyecto, pulsa **Connect** (arriba a la derecha). Se abre el modal **Connect to your branch**.
+   - Elige la rama `main`, el compute activo, la base `neondb` y el rol propietario.
+   - Verás el interruptor **Connection pooling**. **Desactívalo** para obtener la cadena **directa**.
+   - Copia la cadena completa. En la cadena directa el host **no** lleva `-pooler`.
 3. Convierte la cadena al formato JDBC que espera Spring:
 
 ```text
-# Neon entrega algo así:
-postgresql://usuario:clave@ep-xxx-pooler.us-west-2.aws.neon.tech/neondb?sslmode=require
+# Neon entrega algo así (conexión directa):
+postgresql://usuario:clave@ep-xxx.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 
 # Render necesita:
-DB_URL=jdbc:postgresql://ep-xxx-pooler.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+DB_URL=jdbc:postgresql://ep-xxx.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 DB_USER=usuario
 DB_PASSWORD=clave
 ```
 
+> **¿Por qué directa y no pooled?** Flyway ejecuta las migraciones al arrancar y usa bloqueos de sesión, que Neon recomienda no ejecutar a través del pooler en modo transacción. Con `DB_POOL_SIZE=3` y el plan gratuito, la conexión directa es suficiente. Si más adelante usas la cadena pooled para la aplicación, ejecuta las migraciones con una conexión directa aparte.
+
 Notas:
 
-- Usa el host con **`-pooler`** (PgBouncer) para aprovechar el pool de Neon.
+- Si ves el host con **`-pooler`**, el interruptor **Connection pooling** está activo: apágalo para copiar la cadena directa.
 - Si tu cadena incluye `channel_binding=require`, consérvalo.
 - No uses `jdbc:postgresql://.../neondb?sslmode=require` sin usuario/clave: Render los pasa por variables separadas.
 - Flyway crea el esquema en el primer arranque; no ejecutes SQL a mano.
@@ -80,7 +85,7 @@ El repositorio incluye `render.yaml`.
 
 | Variable | Valor |
 | --- | --- |
-| `DB_URL` | `jdbc:postgresql://...-pooler.../neondb?sslmode=require&channel_binding=require` |
+| `DB_URL` | `jdbc:postgresql://ep-xxx.<region>.aws.neon.tech/neondb?sslmode=require&channel_binding=require` (host sin `-pooler`) |
 | `DB_USER` | usuario de Neon |
 | `DB_PASSWORD` | clave de Neon |
 | `CORS_ORIGINS` | `https://<proyecto>.vercel.app` (se actualiza al final) |
@@ -293,6 +298,7 @@ pg_restore --clean --no-owner --no-privileges -d "$DATABASE_URL" taller220.dump
 | Render falla con `Connection refused` o timeout a la base | `DB_URL` mal formada o falta `sslmode=require` | Usa el host `-pooler` y la URL JDBC completa; verifica usuario/clave |
 | `password authentication failed` | Credenciales de Neon desactualizadas | Recopia la cadena en Neon → Connect |
 | `Schema-validation: missing table` | Flyway deshabilitado o migración no aplicada | Revisa logs de Flyway; no uses `ddl-auto=update` |
+| Flyway falla o se queda bloqueado con Neon | `DB_URL` usa el host `-pooler` (PgBouncer en modo transacción) | Usa la cadena directa (sin `-pooler`) para `DB_URL`; el pooler no es apto para migraciones |
 | Frontend muestra “No se pudo conectar” | `VITE_API_BASE_URL` incorrecta o backend dormido | Verifica la URL, espera el cold start y revisa CORS |
 | Error CORS en consola | `CORS_ORIGINS` no incluye el dominio exacto | Agrega el dominio sin `/` final y redespliega |
 | 401 inmediato tras login | Reloj del servidor desfasado o `JWT_SECRET` cambió | Redespliega y vuelve a iniciar sesión |
