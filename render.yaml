@@ -8,8 +8,9 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    # El backend vive en /backend. Con rootDir, Render usa backend/Dockerfile
+    # y backend/ como contexto de build sin rutas duplicadas.
+    rootDir: ./backend
     healthCheckPath: /actuator/health
     autoDeployTrigger: commit
     envVars:
