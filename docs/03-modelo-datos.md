@@ -163,7 +163,7 @@ erDiagram
 | `telefono` | VARCHAR(30) | NULL | |
 | `rol` | VARCHAR(20) | NOT NULL | `ADMIN`, `TECNICO`, `CLIENTE` |
 | `activo` | BOOLEAN | NOT NULL, default TRUE | Un usuario inactivo no autentica |
-| `creado_en` / `actualizado_en` | TIMESTAMP | NOT NULL / NULL | Auditoría (`@PrePersist`, `@PreUpdate`) |
+| `creado_en` / `actualizado_en` | TIMESTAMP | NOT NULL / NULL | Auditoría Spring Data (`@CreatedDate`, `@LastModifiedDate`) |
 
 ### 2.2 `equipo`
 
