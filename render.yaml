@@ -1,0 +1,35 @@
+# Blueprint de Render para el backend de Taller 220.
+# 1) Sube el repositorio a GitHub.
+# 2) En Render: New > Blueprint y selecciona el repositorio.
+# 3) Completa DB_URL, DB_USER, DB_PASSWORD y CORS_ORIGINS con los valores de Neon y Vercel.
+services:
+  - type: web
+    name: taller220-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_MINUTES
+        value: "30"
+      - key: JWT_REFRESH_DAYS
+        value: "7"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SEED_ENABLED
+        value: "true"
+      - key: DEMO_PASSWORD
+        value: "Demo1234!"
+      - key: DB_POOL_SIZE
+        value: "3"

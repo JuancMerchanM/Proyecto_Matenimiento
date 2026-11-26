@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: taller220-db
+    environment:
+      POSTGRES_DB: taller220
+      POSTGRES_USER: taller220
+      POSTGRES_PASSWORD: taller220
+    ports:
+      - "5434:5432"
+    volumes:
+      - taller220-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taller220 -d taller220"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: taller220-api
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/taller220
+      DB_USER: taller220
+      DB_PASSWORD: taller220
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-de-desarrollo-con-32-caracteres}
+      CORS_ORIGINS: http://localhost:8088,http://localhost:5173
+      SEED_ENABLED: "true"
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo1234!}
+      DB_POOL_SIZE: "5"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: taller220-web
+    ports:
+      - "8088:80"
+    depends_on:
+      backend:
+        condition: service_started
+
+volumes:
+  taller220-pgdata:

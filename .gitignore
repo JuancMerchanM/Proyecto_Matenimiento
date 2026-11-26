@@ -1,0 +1,33 @@
+# Dependencias y builds
+node_modules/
+dist/
+target/
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Entornos y secretos
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+
+# IDE y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs y temporales
+*.log
+logs/
+tmp/
+coverage/
+backend/target/
+frontend/coverage/
+frontend/.vite/
+
+# OpenCode / agentes
+.agents/

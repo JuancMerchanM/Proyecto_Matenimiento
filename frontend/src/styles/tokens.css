@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+
+  --hueso: #eff0e7;
+  --papel: #fbfbf6;
+  --tinta: #1b1f1a;
+  --tinta-70: #4a5147;
+  --tinta-50: #70766a;
+
+  --verde: #4e5b36;
+  --verde-oscuro: #394426;
+  --verde-claro: #a9b48c;
+  --verde-palido: #dde2ce;
+
+  --mostaza: #e3a72f;
+  --mostaza-clara: #f3d48b;
+  --mostaza-palida: #f8ecc9;
+
+  --cobalto: #2b4c8c;
+  --cobalto-claro: #d8e0f0;
+
+  --rojo: #b23a2e;
+  --rojo-claro: #f1d8d4;
+
+  --linea: #c9cbbe;
+  --linea-fuerte: #9da18f;
+
+  --fuente-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --fuente-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --radio: 2px;
+  --max: 1240px;
+  --sombra-tag: 5px 5px 0 rgba(27, 31, 26, 0.92);
+  --sombra-panel: 0 1px 0 rgba(27, 31, 26, 0.06);
+
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+  --esp-8: 4rem;
+  --esp-9: 6rem;
+}
