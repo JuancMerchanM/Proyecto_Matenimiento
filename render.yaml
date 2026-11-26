@@ -11,7 +11,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /actuator/health
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       - key: DB_URL
         sync: false
