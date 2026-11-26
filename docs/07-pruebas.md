@@ -121,6 +121,20 @@ Test Files  2 passed (2)
      Tests  7 passed (7)
 ```
 
+### 3.4 Validación visual automatizada
+
+Además de las pruebas unitarias, la interfaz se recorrió con **Playwright + Firefox** contra la API local:
+
+| Aspecto | Cobertura |
+| --- | --- |
+| Resoluciones | 1440×900 (escritorio) y 390×844 (móvil) |
+| Roles | Público, cliente, técnico y administración |
+| Pantallas | Portada, login, paneles, órdenes, detalle, equipos, nueva solicitud, agenda, usuarios y catálogo |
+| Controles | Sin errores de consola, sin peticiones fallidas y sin desborde horizontal (`scrollWidth ≤ clientWidth`) |
+| Evidencia | 8 capturas en [`docs/capturas/`](capturas/) |
+
+Resultado: todas las pantallas cargaron datos reales del seed y no se detectaron desbordes ni errores de JavaScript. Las capturas se usan en el [manual de uso](06-manual-uso.md).
+
 ---
 
 ## 4. Prueba de humo end-to-end

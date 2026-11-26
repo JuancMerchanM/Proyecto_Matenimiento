@@ -4,6 +4,8 @@ Sistema de gestión para un taller de electrodomésticos y electrónica: los cli
 
 > **Identidad visual:** “Manual de servicio 1974”. Etiquetas de orden perforadas, tipografía editorial (Fraunces + Archivo), paleta aguacate / mostaza / cobalto y textura de papel. No es un dashboard genérico: cada orden se presenta como la etiqueta física que se cuelga del equipo.
 
+![Portada de Taller 220](docs/capturas/01-portada.png)
+
 ---
 
 ## 1. Stack

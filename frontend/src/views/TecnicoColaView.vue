@@ -141,22 +141,20 @@ onMounted(() => cargar())
 
 <style scoped>
 .tablero {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   gap: 0.75rem;
   padding-bottom: 0.75rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
 }
 
 .columna {
-  flex: 0 0 17.5rem;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: color-mix(in srgb, var(--papel) 60%, transparent);
   border: 1px solid var(--linea);
   border-top: 3px solid var(--verde);
   border-radius: var(--radio);
-  scroll-snap-align: start;
 }
 
 .columna:nth-child(3) {

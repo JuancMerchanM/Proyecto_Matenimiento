@@ -16,7 +16,25 @@ Taller 220 no usa el típico dashboard azul con tarjetas genéricas. La direcci�
 - **Textura de papel** sutil y bordes rectos; sin gradientes ni sombras difusas.
 - **Estados legibles** con color y texto: recibido, diagnóstico, esperando aprobación, aprobado, en reparación, listo, entregado, cerrado, rechazado, cancelado.
 
-La navegación lateral cambia según el rol. En móvil se convierte en una barra inferior; las tablas se transforman en etiquetas apiladas.
+La navegación lateral cambia según el rol. En móvil se oculta tras un menú desplegable y las tablas se transforman en etiquetas apiladas.
+
+### Galería
+
+| Portada | Panel del cliente |
+| --- | --- |
+| ![Portada](capturas/01-portada.png) | ![Panel del cliente](capturas/02-panel-cliente.png) |
+
+| Órdenes del cliente | Detalle de una orden |
+| --- | --- |
+| ![Órdenes](capturas/03-ordenes-cliente.png) | ![Detalle](capturas/04-detalle-orden.png) |
+
+| Cola del técnico | Panel de administración |
+| --- | --- |
+| ![Cola del técnico](capturas/05-cola-tecnico.png) | ![Panel de administración](capturas/06-panel-admin.png) |
+
+| Catálogo e inventario | Panel en móvil |
+| --- | --- |
+| ![Catálogo](capturas/07-catalogo.png) | ![Móvil](capturas/08-panel-cliente-movil.png) |
 
 ---
 
