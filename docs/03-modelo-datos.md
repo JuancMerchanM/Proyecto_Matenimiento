@@ -142,6 +142,12 @@ erDiagram
     }
 ```
 
+**Versión PlantUML (notación crow's foot, con cardinalidades y restricciones):**
+
+- Código fuente: [`08-diagrama-er.puml`](08-diagrama-er.puml)
+- Diagrama renderizado: [`08-diagrama-er.svg`](08-diagrama-er.svg) · [`08-diagrama-er.png`](08-diagrama-er.png)
+- Regenerar: `plantuml docs/08-diagrama-er.puml`
+
 ---
 
 ## 2. Entidades y reglas

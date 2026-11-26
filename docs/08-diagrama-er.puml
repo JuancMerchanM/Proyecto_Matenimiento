@@ -1,0 +1,234 @@
+@startuml Taller220_ER
+' =====================================================================
+' Taller 220 - Modelo entidad-relación
+' Motor: PostgreSQL 16 | Migración: Flyway V1__schema.sql
+' Notación: IE (crow's foot). Renderizar con: plantuml docs/08-diagrama-er.puml
+' =====================================================================
+!theme plain
+hide circle
+hide empty methods
+skinparam linetype polyline
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam entity {
+  BackgroundColor #EFF0E7
+  BorderColor #4E5B36
+  FontColor #22261A
+  HeaderBackgroundColor #4E5B36
+  HeaderFontColor #FFFFFF
+}
+skinparam arrow {
+  Color #2B4C8C
+  FontColor #2B4C8C
+  FontSize 11
+}
+
+' ---------------------------------------------------------------------
+' ENTIDADES
+' ---------------------------------------------------------------------
+
+entity "usuario" as usuario {
+  * id : BIGINT <<PK>>
+  --
+  * nombre : VARCHAR(120)
+  * email : VARCHAR(160) <<UK>>
+  * password_hash : VARCHAR(100)
+    telefono : VARCHAR(30)
+  * rol : VARCHAR(20) <<enum>>
+  * activo : BOOLEAN
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+}
+
+entity "tipo_equipo" as tipo_equipo {
+  * id : BIGINT <<PK>>
+  --
+  * nombre : VARCHAR(80) <<UK>>
+    icono : VARCHAR(40)
+  * activo : BOOLEAN
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+}
+
+entity "marca" as marca {
+  * id : BIGINT <<PK>>
+  --
+  * nombre : VARCHAR(80) <<UK>>
+  * activo : BOOLEAN
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+}
+
+entity "equipo" as equipo {
+  * id : BIGINT <<PK>>
+  --
+  * cliente_id : BIGINT <<FK>>
+  * tipo_equipo_id : BIGINT <<FK>>
+  * marca_id : BIGINT <<FK>>
+  * modelo : VARCHAR(120)
+  * numero_serie : VARCHAR(80)
+    fecha_compra : DATE
+    foto_url : VARCHAR(500)
+    notas : VARCHAR(500)
+  * activo : BOOLEAN
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+  .. UK (cliente_id, numero_serie) ..
+}
+
+entity "repuesto" as repuesto {
+  * id : BIGINT <<PK>>
+  --
+  * sku : VARCHAR(40) <<UK>>
+  * nombre : VARCHAR(160)
+    categoria : VARCHAR(80)
+  * stock : INTEGER
+  * stock_minimo : INTEGER
+  * precio : NUMERIC(12,2)
+  * activo : BOOLEAN
+  * version : BIGINT <<version>>
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+  .. CHECK stock >= 0 ..
+}
+
+entity "orden_servicio" as orden {
+  * id : BIGINT <<PK>>
+  --
+  * codigo : VARCHAR(24) <<UK>>
+  * cliente_id : BIGINT <<FK>>
+    tecnico_id : BIGINT <<FK opc>>
+  * equipo_id : BIGINT <<FK>>
+  * estado : VARCHAR(30) <<enum>>
+  * prioridad : VARCHAR(20) <<enum>>
+  * falla_reportada : VARCHAR(1000)
+    diagnostico : VARCHAR(2000)
+    observaciones : VARCHAR(1000)
+  * fecha_recepcion : TIMESTAMP
+    fecha_promesa : DATE
+    fecha_entrega : TIMESTAMP
+  * mano_obra : NUMERIC(12,2)
+  * total : NUMERIC(12,2)
+  * garantia_dias : INTEGER
+  * version : BIGINT <<version>>
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+}
+
+entity "detalle_repuesto" as detalle {
+  * id : BIGINT <<PK>>
+  --
+  * orden_id : BIGINT <<FK>>
+  * repuesto_id : BIGINT <<FK>>
+  * cantidad : INTEGER
+  * precio_unitario : NUMERIC(12,2)
+  * subtotal : NUMERIC(12,2)
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+  .. CHECK cantidad > 0 ..
+}
+
+entity "pago" as pago {
+  * id : BIGINT <<PK>>
+  --
+  * orden_id : BIGINT <<FK>>
+  * monto : NUMERIC(12,2)
+  * metodo : VARCHAR(20) <<enum>>
+    referencia : VARCHAR(120)
+  * fecha : TIMESTAMP
+  * registrado_por : BIGINT <<FK>>
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+  .. CHECK monto > 0 ..
+}
+
+entity "historial_estado" as historial {
+  * id : BIGINT <<PK>>
+  --
+  * orden_id : BIGINT <<FK>>
+    estado_anterior : VARCHAR(30) <<enum>>
+  * estado_nuevo : VARCHAR(30) <<enum>>
+    comentario : VARCHAR(500)
+  * usuario_id : BIGINT <<FK>>
+  * fecha : TIMESTAMP
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+}
+
+entity "calificacion" as calificacion {
+  * id : BIGINT <<PK>>
+  --
+  * orden_id : BIGINT <<FK, UK>>
+  * puntuacion : INTEGER
+    comentario : VARCHAR(500)
+  * fecha : TIMESTAMP
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+  .. CHECK puntuacion BETWEEN 1 AND 5 ..
+}
+
+entity "cita" as cita {
+  * id : BIGINT <<PK>>
+  --
+  * orden_id : BIGINT <<FK>>
+  * tecnico_id : BIGINT <<FK>>
+  * fecha_hora : TIMESTAMP
+  * tipo : VARCHAR(20) <<enum>>
+    notas : VARCHAR(300)
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+}
+
+entity "refresh_token" as refresh_token {
+  * id : BIGINT <<PK>>
+  --
+  * usuario_id : BIGINT <<FK>>
+  * token_hash : VARCHAR(64) <<UK>>
+  * expira_en : TIMESTAMP
+  * revocado : BOOLEAN
+  * creado_en : TIMESTAMP
+    actualizado_en : TIMESTAMP
+}
+
+' ---------------------------------------------------------------------
+' RELACIONES
+' ---------------------------------------------------------------------
+
+usuario ||--o{ equipo          : "0..N equipos (cliente)"
+tipo_equipo ||--o{ equipo      : "clasifica"
+marca ||--o{ equipo            : "identifica"
+
+usuario ||--o{ orden           : "solicita (cliente)"
+usuario |o--o{ orden           : "atiende (técnico)"
+equipo ||--o{ orden            : "recibe servicio"
+
+orden ||--o{ detalle           : "incluye"
+repuesto ||--o{ detalle        : "se consume en"
+
+orden ||--o{ pago              : "cobra"
+usuario ||--o{ pago            : "registra"
+
+orden ||--o{ historial         : "audita"
+usuario ||--o{ historial       : "ejecuta"
+
+orden ||--o{ cita              : "agenda"
+usuario ||--o{ cita            : "técnico agenda"
+
+orden ||--o| calificacion      : "recibe (0..1)"
+
+usuario ||--o{ refresh_token   : "sesiones"
+
+' ---------------------------------------------------------------------
+' LEYENDA DE DOMINIO
+' ---------------------------------------------------------------------
+
+legend right
+  |= Regla |= Detalle |
+  | EstadoOrden | RECIBIDO -> DIAGNOSTICO -> ESPERANDO_APROBACION -> APROBADO -> EN_REPARACION -> LISTO -> ENTREGADO -> CERRADO. Alternos: RECHAZADO, CANCELADO. |
+  | Totales | total = mano_obra + SUM(detalle.subtotal) · pagado = SUM(pago.monto) · saldo = total - pagado. |
+  | Repuestos | precio_unitario se congela al agregar. Mismo repuesto en la orden: se acumula cantidad. |
+  | Calificación | 1:1 estricta con la orden. Solo el cliente propietario califica, y solo si la orden está ENTREGADO/CERRADO. |
+  | Refresh token | Se guarda SHA-256 del token, nunca el valor. Rotación: al refrescar se revoca el anterior. |
+endlegend
+
+@enduml
